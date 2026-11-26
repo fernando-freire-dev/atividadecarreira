@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevBairro — Do Código ao Negócio</title>
+<style>
+:root{--navy:#142b46;--blue:#287fc4;--teal:#16866d;--ink:#243447;--muted:#65758b;--line:#d8e0e9;--paper:#f4f7fb;--white:#fff;--orange:#c87522}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#142b46,#20547a);color:white;padding:26px 20px}
+.hero{max-width:1200px;margin:auto}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.12em;color:#a9d7f7}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:7px 0}
+.subtitle{color:#d8e8f5;margin:0}
+main{max-width:1200px;margin:22px auto;padding:0 16px 40px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:18px;box-shadow:0 3px 12px #142b4609}
+h2{font-size:20px;margin:0 0 12px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 6px}
+label{font-size:13px;font-weight:700;color:#40536a;display:block;margin-bottom:5px}
+input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit}
+.identity{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.instructions{color:var(--muted);font-size:14px;margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;font:inherit}
+.primary{background:var(--navy);color:white}.secondary{background:#e8eef5;color:var(--navy)}.print{background:var(--teal);color:white}
+button:focus-visible,.card:focus-visible,.drop:focus-visible{outline:3px solid #f3b34c;outline-offset:2px}
+.progress{font-size:13px;font-weight:750;color:var(--muted)}
+.track{height:8px;background:#e8edf3;border-radius:99px;overflow:hidden;margin-top:7px}
+.track span{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.bank{display:flex;flex-wrap:wrap;gap:9px;min-height:55px}
+.card{background:#fff;border:1px solid #cbd7e3;border-left:4px solid var(--blue);border-radius:9px;padding:10px 11px;max-width:100%;width:calc(33.333% - 6px);min-width:220px;cursor:grab;box-shadow:0 2px 5px #10243b0b;display:flex;gap:8px;align-items:flex-start}
+.card.selected{outline:3px solid #f0b44e;background:#fff9e9}
+.card .num{font-size:11px;font-weight:850;color:var(--blue);white-space:nowrap;padding-top:2px}
+.card .phrase{font-size:13px;flex:1}
+.card .return{background:#eef2f6;color:#52647a;padding:2px 7px;font-size:12px}
+.empty{color:#8a98a9;font-size:12px;font-style:italic}
+.canvas-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(145px,auto));gap:8px}
+.field{background:#f9fbfd;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.field h3{color:var(--navy);font-size:13px}
+.hint{font-size:11px;color:#718096;margin-bottom:8px}
+.drop{min-height:78px;border:1px dashed #c3cfdb;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.drop.over{background:#eaf5ff;border-color:var(--blue)}
+.drop .card{width:100%;min-width:0;box-shadow:none;padding:7px;border-left-width:3px}
+.drop .card .phrase{font-size:12px;min-width:0;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+.card{min-width:0}
+.partners{grid-column:1;grid-row:1 / span 2}
+.activities{grid-column:2;grid-row:1}
+.resources{grid-column:2;grid-row:2}
+.value{grid-column:3;grid-row:1 / span 2}
+.relationship{grid-column:4;grid-row:1}
+.channels{grid-column:4;grid-row:2}
+.segments{grid-column:5;grid-row:1 / span 2}
+.costs{grid-column:1 / span 2;grid-row:3}
+.revenue{grid-column:4 / span 2;grid-row:3}
+.w-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.w-field{min-height:145px}
+.w-field .drop{min-height:95px}
+.distractor{border:1px dashed #d9a66f;background:#fffaf4}
+.distractor h3{color:#985617}
+.distractor .drop{min-height:80px}
+footer{text-align:center;color:#8794a4;font-size:12px;padding:12px}
+
+.workspace{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:16px;align-items:start}
+.bank-column{position:sticky;top:12px;min-width:0}
+.bank-panel{margin-bottom:0;max-height:calc(100vh - 24px);overflow:auto}
+.bank-panel .bank{display:flex;flex-direction:column;flex-wrap:nowrap;max-height:52vh;overflow-y:auto;padding:2px}
+.bank-panel .card{width:100%;min-width:0;max-width:none}
+.work-column{min-width:0}
+.tabbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{background:#e6edf5;color:#29435f;border:1px solid #d4deea}
+.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.tabview[hidden]{display:none!important}
+.work-column .panel{margin-bottom:14px}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.bank-column{position:relative;top:auto}.bank-panel{max-height:none}.bank-panel .bank{display:flex;flex-direction:row;flex-wrap:nowrap;max-height:190px;overflow:auto}.bank-panel .card{width:260px;min-width:260px;max-width:260px}.work-column{min-width:0}}
+@media(max-width:560px){.bank-panel .bank{max-height:170px}.bank-panel .card{width:230px;min-width:230px;max-width:230px}.tabbar{display:grid;grid-template-columns:1fr 1fr}.tab{font-size:13px;padding:9px 7px}}
+@media(max-width:850px){.canvas-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.field{grid-column:auto!important;grid-row:auto!important}.w-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{width:calc(50% - 5px)}}
+@media(max-width:560px){.identity{grid-template-columns:1fr}.canvas-grid,.w-grid{grid-template-columns:1fr}.card{width:100%;min-width:0}.toolbar{align-items:flex-start;flex-direction:column}}
+@media print{
+ .workspace{display:block}
+ .bank-column,.bank-panel,.tabbar{display:none!important}
+ .work-column{display:block}
+ .tabview[hidden]{display:block!important}
+ .canvas-panel,.w-panel,.discard-panel{display:block!important}
+
+ @page{size:A4 portrait;margin:12mm}
+ body{background:white;font-size:11px;color:#172536}
+ header{padding:12px 0;background:white!important;color:#142b46;border-bottom:2px solid #142b46}
+ .kicker,.subtitle{color:#52647a}
+ h1{font-size:24px}
+ main{max-width:none;margin:10px 0;padding:0}
+ .no-print,.bank-panel,.toolbar,.track,.instructions{display:none!important}
+ .panel{box-shadow:none;border:0;padding:5px 0;margin:5px 0}
+ .identity{grid-template-columns:2fr 1fr 1fr;gap:8px}
+ input{border:0;border-bottom:1px solid #9aa8b7;border-radius:0;padding:4px 0}
+ h2{font-size:16px;margin-bottom:6px}
+ .canvas-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(105px,auto));gap:4px}
+ .field{padding:5px;break-inside:avoid;background:white}
+ .field h3{font-size:9px;margin-bottom:3px}
+ .hint{font-size:8px;margin-bottom:3px}
+ .drop{min-height:65px;border:0;padding:0}
+ .drop .card{padding:3px;border:0;border-left:2px solid #287fc4;border-radius:0}
+ .drop .card .phrase{font-size:8px;line-height:1.25}
+ .drop .card .num{font-size:8px}
+ .drop .card .return{display:none}
+ .w-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .w-field{min-height:105px}
+ .w-field .drop{min-height:65px}
+ .distractor{background:white;border:1px dashed #aaa}
+ .distractor h3{color:#333}
+ .distractor .drop .card{border-left-color:#b7791f}
+ /* Canvas em ordem de correção: 1 a 9, da esquerda para a direita */
+ .canvas-grid{
+   grid-template-columns:repeat(3,minmax(0,1fr));
+   grid-template-rows:repeat(3,minmax(92px,auto));
+   grid-template-areas:
+     "segments value channels"
+     "relationship revenue resources"
+     "activities partners costs";
+   gap:5px;
+ }
+ .canvas-grid .segments{grid-area:segments}
+ .canvas-grid .value{grid-area:value}
+ .canvas-grid .channels{grid-area:channels}
+ .canvas-grid .relationship{grid-area:relationship}
+ .canvas-grid .revenue{grid-area:revenue}
+ .canvas-grid .resources{grid-area:resources}
+ .canvas-grid .activities{grid-area:activities}
+ .canvas-grid .partners{grid-area:partners}
+ .canvas-grid .costs{grid-area:costs}
+ .canvas-grid .field{min-width:0}
+ .canvas-grid .drop{min-width:0}
+ .canvas-grid .drop .card{width:100%;min-width:0}
+ .canvas-grid .drop .card .phrase{min-width:0;overflow-wrap:anywhere;hyphens:auto;font-size:8.5px}
+ footer{display:none}
+}
+
+.scenario-panel{border-left:5px solid var(--blue);background:linear-gradient(135deg,#fff 0%,#f7fbff 100%)}
+.scenario-heading{margin-bottom:10px}
+.scenario-heading h2{margin:4px 0 0}
+.scenario-label{font-size:11px;font-weight:850;letter-spacing:.12em;color:var(--blue)}
+.scenario-panel p{margin:9px 0;color:#40536a}
+.mission{margin-top:12px;padding:12px 14px;background:#eaf3fb;border-radius:9px;border:1px solid #cfe1f1;color:#173b5d}
+@media print{
+ .scenario-panel{padding:7px 10px!important;background:white!important;border:1px solid #cbd7e3!important;border-left:3px solid #287fc4!important;break-inside:avoid}
+ .scenario-heading{margin-bottom:4px}
+ .scenario-heading h2{font-size:13px;margin:2px 0}
+ .scenario-label{font-size:8px}
+ .scenario-panel p{font-size:8.5px;line-height:1.25;margin:4px 0}
+ .mission{font-size:8.5px;line-height:1.25;margin-top:5px;padding:6px 8px;background:#f2f7fb!important}
+}
+
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="kicker">DESAFIO EMPREENDEDOR • CARREIRA • DESENVOLVIMENTO DE SISTEMAS</div><h1>DevBairro</h1><p class="subtitle">Do Código ao Negócio — organize o modelo e conquiste os 3 primeiros clientes.</p></div></header>
+<main>
+
+<section class="panel scenario-panel">
+ <div class="scenario-heading">
+  <span class="scenario-label">SITUAÇÃO-PROBLEMA</span>
+  <h2>Desafio: Projeto “FreelaLocal” — Do Código ao Negócio</h2>
+ </div>
+ <p>Vocês formam uma dupla de desenvolvedores júnior que decidiu unir forças para transformar o conhecimento técnico da escola em renda extra e portfólio real. Vocês perceberam que muitos comércios de bairro (barbearias, lanchonetes, pet shops e oficinas) perderam clientes porque não têm presença digital profissional — ou dependem apenas de um WhatsApp desorganizado.</p>
+ <p>A ideia de vocês é criar uma microagência chamada <strong>DevBairro</strong>, focada em desenvolver <strong>Landing Pages rápidas com botão de agendamento integrado</strong> para esses pequenos comerciantes.</p>
+ <p><strong>O problema:</strong> Vocês já sabem programar (HTML, CSS, JS e banco de dados básico), mas ainda não organizaram como isso vai funcionar como negócio, nem como vão conseguir os primeiros clientes pagantes antes do fim do semestre.</p>
+ <div class="mission">
+  <strong>Sua missão:</strong> Organizar o <strong>Business Model Canvas</strong> da <em>DevBairro</em> e estruturar o plano de ação <strong>5W2H</strong> para conquistar e entregar os <strong>3 primeiros projetos piloto</strong>.
+ </div>
+</section>
+
+<section class="panel">
+ <h2>Identificação da dupla</h2>
+ <div class="identity">
+  <div><label for="dupla">Nome dos integrantes</label><input id="dupla" placeholder="Nome completo dos dois integrantes"></div>
+  <div><label for="turma">Turma</label><input id="turma" placeholder="Ex.: 2º DS"></div>
+  <div><label for="data">Data</label><input id="data" type="date"></div>
+ </div>
+</section>
+<div class="workspace">
+ <aside class="bank-column">
+<section class="panel bank-panel">
+ <div class="toolbar"><div><h2>Banco de frases</h2><p class="instructions">Arraste os cartões para os campos ou toque em um cartão e depois no campo desejado. Os distratores devem ser colocados na área “Descartar”.</p></div><div class="buttons no-print"><button class="secondary" id="shuffle">Embaralhar</button><button class="secondary" id="reset">Reiniciar</button></div></div>
+ <div class="progress" id="progress">0 de 20 cartões posicionados</div><div class="track"><span id="bar"></span></div>
+ <div class="bank" id="bank" aria-label="Banco de frases"></div>
+</section>
+
+ </aside>
+ <div class="work-column">
+  <div class="tabbar no-print" role="tablist" aria-label="Etapas da atividade">
+   <button class="tab active" id="tabCanvas" role="tab" aria-selected="true" aria-controls="canvasView">1. Business Model Canvas</button>
+   <button class="tab" id="tabW" role="tab" aria-selected="false" aria-controls="wView">2. Plano de ação 5W2H</button>
+  </div>
+  <div id="canvasView" class="tabview">
+<section class="panel canvas-panel">
+ <h2>Parte 1 — Business Model Canvas</h2>
+ <p class="instructions">Distribuam as nove peças nos componentes do modelo de negócio.</p>
+ <div class="canvas-grid">
+  <div class="field partners"><h3>Parcerias principais</h3><div class="hint">Quem pode ajudar o negócio?</div><div class="drop" data-target="partners"></div></div>
+  <div class="field activities"><h3>Atividades-chave</h3><div class="hint">O que a empresa precisa fazer?</div><div class="drop" data-target="activities"></div></div>
+  <div class="field resources"><h3>Recursos principais</h3><div class="hint">De quais recursos precisa?</div><div class="drop" data-target="resources"></div></div>
+  <div class="field value"><h3>Proposta de valor</h3><div class="hint">Que valor entrega ao cliente?</div><div class="drop" data-target="value"></div></div>
+  <div class="field relationship"><h3>Relacionamento com clientes</h3><div class="hint">Como se relaciona com eles?</div><div class="drop" data-target="relationship"></div></div>
+  <div class="field channels"><h3>Canais</h3><div class="hint">Como chega aos clientes?</div><div class="drop" data-target="channels"></div></div>
+  <div class="field segments"><h3>Segmentos de clientes</h3><div class="hint">Quem são os clientes?</div><div class="drop" data-target="segments"></div></div>
+  <div class="field costs"><h3>Estrutura de custos</h3><div class="hint">Quais são os principais gastos?</div><div class="drop" data-target="costs"></div></div>
+  <div class="field revenue"><h3>Fontes de receita</h3><div class="hint">Como o negócio ganha dinheiro?</div><div class="drop" data-target="revenue"></div></div>
+ </div>
+</section>
+
+  </div>
+  <div id="wView" class="tabview" hidden>
+<section class="panel w-panel">
+ <h2>Parte 2 — Plano de ação 5W2H</h2>
+ <p class="instructions">Organizem as sete peças para planejar a conquista e a entrega dos três projetos piloto.</p>
+ <div class="w-grid">
+  <div class="field w-field"><h3>What — O quê?</h3><div class="hint">Qual ação será realizada?</div><div class="drop" data-target="what"></div></div>
+  <div class="field w-field"><h3>Why — Por quê?</h3><div class="hint">Qual é o motivo/objetivo?</div><div class="drop" data-target="why"></div></div>
+  <div class="field w-field"><h3>Where — Onde?</h3><div class="hint">Em que local?</div><div class="drop" data-target="where"></div></div>
+  <div class="field w-field"><h3>When — Quando?</h3><div class="hint">Qual é o prazo?</div><div class="drop" data-target="when"></div></div>
+  <div class="field w-field"><h3>Who — Quem?</h3><div class="hint">Quem será responsável?</div><div class="drop" data-target="who"></div></div>
+  <div class="field w-field"><h3>How — Como?</h3><div class="hint">Como será executado?</div><div class="drop" data-target="how"></div></div>
+  <div class="field w-field"><h3>How Much — Quanto custa?</h3><div class="hint">Qual é o custo estimado?</div><div class="drop" data-target="howmuch"></div></div>
+ </div>
+</section>
+<section class="panel distractor discard-panel">
+ <h2>Área de descarte — Distratores</h2>
+ <p class="instructions">Coloquem aqui as frases que não se encaixam no Canvas nem no plano de ação proposto.</p>
+ <div class="drop" data-target="discard"></div>
+</section>
+  </div>
+ </div>
+</div>
+<section class="panel no-print">
+ <div class="toolbar"><div><h2>Finalizar atividade</h2><p class="instructions">Confiram se todos os cartões foram posicionados. A atividade não informa quais respostas estão corretas.</p></div><button class="print" id="export">Exportar / Imprimir PDF</button></div>
+ <p class="instructions" style="margin-top:10px">Ao clicar, escolha “Salvar como PDF” no destino da impressão do navegador.</p>
+</section>
+<footer>DevBairro • Atividade avaliativa de Carreira • Curso Técnico em Desenvolvimento de Sistemas</footer>
+</main>
+<script>
+const phrases=[
+[1,"Donos de pequenos comércios locais (barbearias, clínicas, pet shops e lanchonetes) que ainda não possuem site próprio."],
+[2,"Sites rápidos, responsivos e de baixo custo com botão direto para agendamento/pedidos no WhatsApp, entregues em até 7 dias."],
+[3,"Prospecção presencial no bairro, perfil comercial no Instagram e portfólio hospedado no GitHub Pages/Vercel."],
+[4,"Atendimento direto e sem “tecniquês”, com suporte gratuito de 30 dias após a entrega do site."],
+[5,"Taxa única de desenvolvimento por site (R$ 400,00) + mensalidade opcional de R$ 50,00 para manutenção e atualizações."],
+[6,"Notebooks da dupla, templates de código reutilizáveis, conhecimento em Front-end e conta gratuita em plataformas de hospedagem."],
+[7,"Visitar comércios para apresentar protótipos, codificar as páginas, configurar domínios e testar a responsividade no celular."],
+[8,"Gráficas rápidas do bairro (indicação cruzada de clientes) e professores do curso técnico como mentores de código."],
+[9,"Compra de domínio (.com.br), transporte para visitar os clientes e internet móvel/residencial."],
+[10,"Desenvolver e colocar no ar 3 sites piloto para comércios locais do bairro."],
+[11,"Validar o tempo de desenvolvimento, gerar cases reais para o portfólio da dupla e conquistar os primeiros depoimentos."],
+[12,"Nos comércios situados em um raio de 2 km da escola (visitas presenciais) e desenvolvimento remoto nas casas dos integrantes."],
+[13,"Nos próximos 30 dias (Semana 1: prospecção; Semanas 2 e 3: código e testes; Semana 4: entrega e ajustes)."],
+[14,"Integrante 1 (responsável pelo Front-end e layout) e Integrante 2 (responsável pela prospecção, textos e integração com WhatsApp)."],
+[15,"Criando 1 modelo de demonstração funcional antes de sair para vender, visitando 10 lojas com o protótipo no celular e fechando contrato simples."],
+[16,"R$ 120,00 no total (R$ 40,00 por domínio registrado, cobrados como sinal na assinatura do contrato)."],
+[17,"Contratar uma equipe de 5 programadores sênior e alugar uma sala comercial no centro da cidade."],
+[18,"Fazer bastante propaganda na internet para ficar famoso e ganhar muito dinheiro rápido."],
+[19,"Desenvolver um aplicativo nativo próprio para iOS e Android com inteligência artificial integrada para cada barbearia."],
+[20,"Formatar os computadores da escola e instalar o VS Code em todas as máquinas do laboratório."]
+];
+const bank=document.getElementById('bank');
+let selected=null;
+function makeCard([n,phrase]){
+ const el=document.createElement('div');el.className='card';el.draggable=true;el.tabIndex=0;el.dataset.id=n;
+ el.innerHTML=`<span class="num">${String(n).padStart(2,'0')}</span><span class="phrase"></span><button class="return" title="Devolver ao banco" aria-label="Devolver ao banco">↩</button>`;
+ el.querySelector('.phrase').textContent=phrase;
+ el.addEventListener('click',e=>{if(e.target.closest('.return'))return;selected=el;document.querySelectorAll('.card.selected').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')});
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selected=el;document.querySelectorAll('.card.selected').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}});
+ el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',n);selected=el;setTimeout(()=>el.classList.add('selected'),0)});
+ return el;
+}
+function update(){const placed=document.querySelectorAll('.drop .card').length;document.getElementById('progress').textContent=`${placed} de 20 cartões posicionados`;document.getElementById('bar').style.width=(placed/20*100)+'%';}
+function place(card,target){if(!card||!target)return;target.appendChild(card);card.classList.remove('selected');selected=null;update();}
+function init(){bank.innerHTML='';document.querySelectorAll('.drop').forEach(d=>d.innerHTML='');const shuffled=[...phrases].sort(()=>Math.random()-.5);shuffled.forEach(p=>bank.appendChild(makeCard(p)));update();}
+document.querySelectorAll('.drop').forEach(drop=>{
+ drop.addEventListener('click',()=>{if(selected)place(selected,drop)});
+ drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+ drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+ drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const id=e.dataTransfer.getData('text/plain');const card=document.querySelector(`.card[data-id="${id}"]`);place(card,drop)});
+});
+document.addEventListener('click',e=>{const btn=e.target.closest('.return');if(btn){e.stopPropagation();const card=btn.closest('.card');place(card,bank)}});
+document.getElementById('shuffle').addEventListener('click',()=>{if(confirm('Embaralhar os cartões e devolver todos ao banco?'))init()});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Reiniciar a atividade? Todas as respostas serão devolvidas ao banco.'))init()});
+document.getElementById('export').addEventListener('click',()=>{const name=document.getElementById('dupla').value.trim();if(!name&&!confirm('Os nomes da dupla não foram preenchidos. Deseja gerar o PDF mesmo assim?'))return;window.print()});
+document.getElementById('data').value=new Date().toISOString().slice(0,10);
+function showTab(which){
+ const isCanvas=which==='canvas';
+ document.getElementById('canvasView').hidden=!isCanvas;
+ document.getElementById('wView').hidden=isCanvas;
+ document.getElementById('tabCanvas').classList.toggle('active',isCanvas);
+ document.getElementById('tabW').classList.toggle('active',!isCanvas);
+ document.getElementById('tabCanvas').setAttribute('aria-selected',String(isCanvas));
+ document.getElementById('tabW').setAttribute('aria-selected',String(!isCanvas));
+}
+document.getElementById('tabCanvas').addEventListener('click',()=>showTab('canvas'));
+document.getElementById('tabW').addEventListener('click',()=>showTab('w'));
+init();
+</script>
+</body>
+</html>
